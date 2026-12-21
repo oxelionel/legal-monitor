@@ -5,8 +5,8 @@ import pandas as pd
 import streamlit as st
 
 from database.db import session_scope
-from modules import ui
-from services import audit
+from modules import login, ui
+from services import audit, auth
 from services import classification as cls
 from services.client_service import list_clients
 from services.constants import LEGAL_AREAS
@@ -68,8 +68,13 @@ def _run_tab() -> None:
 
 
 def _rules_tab() -> None:
+    user = login.current_user() or {}
+    can_edit = auth.is_admin(user)
     with session_scope() as s:
         rules = cls.get_rules(s)
+    if not can_edit:
+        ui.callout("Você pode <b>consultar</b> as regras. Alterar pesos e limites é uma "
+                   "configuração sensível, restrita a <b>administradores</b>.", "info")
     ui.callout("As regras são <b>transparentes e configuráveis</b>. Cada correspondência registra os termos "
                "encontrados e os pontos atribuídos, permitindo auditar a classificação.", "info")
     with st.form("rules_form"):
@@ -95,10 +100,11 @@ def _rules_tab() -> None:
                                 value=bool(rules["area_only_counts"]),
                                 help="Desativado por padrão para evitar ruído: todos os clientes da área seriam alertados.")
         c7, c8 = st.columns(2)
-        save = c7.form_submit_button("Salvar regras e reprocessar", type="primary")
-        reset = c8.form_submit_button("Restaurar padrões")
+        save = c7.form_submit_button("Salvar regras e reprocessar", type="primary", disabled=not can_edit)
+        reset = c8.form_submit_button("Restaurar padrões", disabled=not can_edit)
     if save or reset:
         try:
+            auth.require_admin(user)
             with session_scope() as s:
                 if reset:
                     new_rules = cls.reset_rules(s)
@@ -114,7 +120,7 @@ def _rules_tab() -> None:
                 summary = run_triage(s)
             ui.notify(f"Regras salvas. Triagem reprocessada: {summary.total_matches} correspondência(s).")
             st.rerun()
-        except ValueError as exc:
+        except (ValueError, PermissionError) as exc:
             st.error(str(exc))
 
 

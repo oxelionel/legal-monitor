@@ -38,3 +38,15 @@ def test_session_rollback_on_error(db_url, client_data):
         pass
     with db.session_scope() as s:
         assert s.query(Client).count() == 0
+
+
+def test_dashboard_series_com_banco_vazio(session):
+    """Banco recém-instalado (sem demonstração) não pode quebrar o dashboard."""
+    from services import analytics
+
+    pubs = analytics.publications_frame(session)
+    matches = analytics.matches_frame(session)
+    assert list(analytics.distribution(pubs, "legal_area").columns) == ["legal_area", "total"]
+    assert list(analytics.publications_by_period(pubs).columns) == ["periodo", "publicacoes"]
+    assert "acumulado" in analytics.matches_evolution(matches).columns
+    assert analytics.kpis(session).publications_total == 0

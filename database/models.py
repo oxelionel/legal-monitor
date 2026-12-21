@@ -146,6 +146,24 @@ class AuditLog(Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 
+class User(TimestampMixin, Base):
+    """Usuário do sistema. A senha nunca é guardada em texto puro: apenas o
+    hash forte (scrypt com sal aleatório, ver services/auth.py)."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(60), unique=True, nullable=False, index=True)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(300), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), default="usuario", nullable=False)  # admin | usuario
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    failed_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
 class Setting(Base):
     __tablename__ = "settings"
 

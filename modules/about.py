@@ -71,7 +71,8 @@ def render() -> None:
 
     st.markdown("#### Limitações conhecidas do MVP")
     st.markdown(
-        "- Sem autenticação de usuários: indicado para uso local e demonstrações.\n"
+        "- Login com papéis (administrador/usuário), bloqueio por tentativas e sessão com expiração; "
+        "ainda sem recuperação de senha por e-mail nem segundo fator.\n"
         "- Sem captura automática de fontes oficiais; publicações são cadastradas manualmente.\n"
         "- Classificação por regras (sem IA); a correspondência aproximada é heurística.\n"
         "- Extração de datas é indicativa e não calcula prazos legais (feriados, dias úteis, suspensões).\n"

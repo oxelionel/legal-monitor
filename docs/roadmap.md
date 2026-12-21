@@ -10,7 +10,7 @@
 - Relatórios CSV e PDF.
 - Auditoria completa.
 - Base demonstrativa fictícia.
-- 65 testes automatizados.
+- 83 testes automatizados.
 
 ## 1.1 — Captura automática (planejado)
 - Conector **INLABS** (Imprensa Nacional) para baixar diariamente as seções do DOU em XML.
@@ -24,8 +24,10 @@
 - Calendário de feriados nacionais, estaduais e forenses para **apoiar** (não substituir) a contagem de prazos.
 - Conectores para diários estaduais e municipais prioritários.
 
-## 1.5 — Plataforma (planejado)
-- Autenticação (OIDC), perfis de acesso e trilha de auditoria por usuário.
+## 1.5 — Plataforma (parcial)
+- ✅ Login local com papéis (administrador/usuário), bloqueio por tentativas,
+  sessão com expiração, auditoria por usuário e backup/restauração.
+- Autenticação federada (OIDC) e segundo fator (planejado).
 - API REST com **FastAPI** reutilizando a camada `services/`.
 - **PostgreSQL** e migrações com Alembic.
 - Frontend independente (React/Next.js).

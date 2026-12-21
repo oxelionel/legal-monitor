@@ -67,12 +67,14 @@ def sidebar_footer(demo: bool) -> None:
 
 def page_header(title: str, subtitle: str = "", eyebrow: str = "") -> None:
     meta = datetime.now().strftime("%d/%m/%Y")
+    logged = st.session_state.get("auth_user") or {}
+    actor = logged.get("display_name") or config.DEFAULT_USER
     st.markdown(
         f'<div class="lm-header"><div>'
         f'{f"<div class=lm-eyebrow>{esc(eyebrow)}</div>" if eyebrow else ""}'
         f'<h1 class="lm-title">{esc(title)}</h1>'
         f'{f"<div class=lm-subtitle>{esc(subtitle)}</div>" if subtitle else ""}'
-        f'</div><div class="lm-header-meta">{meta}<br>{esc(config.DEFAULT_USER)}</div></div>',
+        f'</div><div class="lm-header-meta">{meta}<br>{esc(actor)}</div></div>',
         unsafe_allow_html=True,
     )
 

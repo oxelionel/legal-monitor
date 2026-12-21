@@ -224,3 +224,6 @@ __marimo__/
 *.db-journal
 data/*.sqlite
 exports/
+
+# Backups do banco (contêm dados; nunca versionar)
+backups/

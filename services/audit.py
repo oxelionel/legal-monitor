@@ -1,11 +1,27 @@
 """Registro de histórico e auditoria."""
 from __future__ import annotations
 
+from contextvars import ContextVar
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import config
 from database.models import AuditLog
+
+# Usuário logado na sessão atual (definido pela interface após o login).
+# É assim que a auditoria registra "quem fez o quê" sem cada serviço precisar
+# receber o usuário como parâmetro. Fora da interface (scripts/testes), vale o
+# nome de sistema configurado.
+_current_actor: ContextVar[str | None] = ContextVar("legal_monitor_actor", default=None)
+
+
+def set_current_user(display: str | None) -> None:
+    _current_actor.set(display)
+
+
+def current_user() -> str:
+    return _current_actor.get() or config.DEFAULT_USER
 
 ACTIONS = {
     "CRIAÇÃO": "Cadastro",
@@ -16,6 +32,9 @@ ACTIONS = {
     "STATUS": "Alteração de status",
     "PRAZO": "Possível prazo",
     "SISTEMA": "Sistema",
+    "LOGIN": "Login",
+    "LOGOUT": "Logout",
+    "SEGURANÇA": "Segurança",
 }
 
 ENTITY_LABELS = {
@@ -25,6 +44,7 @@ ENTITY_LABELS = {
     "prazo": "Possível prazo",
     "configuracao": "Configuração",
     "sistema": "Sistema",
+    "usuario": "Usuário",
 }
 
 
@@ -46,7 +66,7 @@ def log(
         entity_id=entity_id,
         description=description,
         details=details,
-        user=user or config.DEFAULT_USER,
+        user=user or current_user(),
         is_demo=is_demo,
     )
     session.add(entry)

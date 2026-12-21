@@ -15,7 +15,6 @@ CREATE TABLE audit_log (
 	is_demo BOOLEAN NOT NULL,
 	PRIMARY KEY (id)
 );
-
 CREATE INDEX ix_audit_log_action ON audit_log (action);
 CREATE INDEX ix_audit_log_timestamp ON audit_log (timestamp);
 
@@ -38,7 +37,6 @@ CREATE TABLE clients (
 	PRIMARY KEY (id),
 	UNIQUE (document)
 );
-
 CREATE INDEX ix_clients_name_normalized ON clients (name_normalized);
 
 CREATE TABLE publications (
@@ -58,7 +56,6 @@ CREATE TABLE publications (
 	updated_at DATETIME NOT NULL,
 	PRIMARY KEY (id)
 );
-
 CREATE INDEX ix_publications_publication_date ON publications (publication_date);
 
 CREATE TABLE settings (
@@ -67,6 +64,22 @@ CREATE TABLE settings (
 	PRIMARY KEY ("key")
 );
 
+CREATE TABLE users (
+	id INTEGER NOT NULL,
+	username VARCHAR(60) NOT NULL,
+	display_name VARCHAR(120) NOT NULL,
+	password_hash VARCHAR(300) NOT NULL,
+	role VARCHAR(20) NOT NULL,
+	is_active BOOLEAN NOT NULL,
+	is_demo BOOLEAN NOT NULL,
+	failed_attempts INTEGER NOT NULL,
+	locked_until DATETIME,
+	last_login_at DATETIME,
+	created_at DATETIME NOT NULL,
+	updated_at DATETIME NOT NULL,
+	PRIMARY KEY (id)
+);
+CREATE UNIQUE INDEX ix_users_username ON users (username);
 
 CREATE TABLE client_keywords (
 	id INTEGER NOT NULL,
@@ -77,7 +90,6 @@ CREATE TABLE client_keywords (
 	CONSTRAINT uq_client_keyword UNIQUE (client_id, term_normalized),
 	FOREIGN KEY(client_id) REFERENCES clients (id) ON DELETE CASCADE
 );
-
 
 CREATE TABLE deadlines (
 	id INTEGER NOT NULL,
@@ -99,7 +111,6 @@ CREATE TABLE deadlines (
 	FOREIGN KEY(publication_id) REFERENCES publications (id) ON DELETE SET NULL,
 	FOREIGN KEY(client_id) REFERENCES clients (id) ON DELETE SET NULL
 );
-
 CREATE INDEX ix_deadlines_due_date ON deadlines (due_date);
 
 CREATE TABLE matches (
@@ -119,6 +130,5 @@ CREATE TABLE matches (
 	FOREIGN KEY(publication_id) REFERENCES publications (id) ON DELETE CASCADE,
 	FOREIGN KEY(client_id) REFERENCES clients (id) ON DELETE CASCADE
 );
-
 CREATE INDEX ix_matches_relevance ON matches (relevance);
 CREATE INDEX ix_matches_status ON matches (status);

@@ -72,7 +72,7 @@ O DDL completo está em [`database/schema.sql`](../database/schema.sql), gerado 
 - Escape de HTML em todo conteúdo dinâmico renderizado.
 - Configuração por variáveis de ambiente; `.env` e bancos `*.db` estão no `.gitignore`.
 - Erros de validação exibidos de forma amigável, sem stack traces na interface.
-- **Limitações:** não há autenticação, autorização, criptografia em repouso nem trilha assinada. Não houve auditoria de conformidade com a LGPD.
+- **Acesso:** login individual (hash scrypt), papéis administrador/usuário, bloqueio por tentativas, sessão com expiração e auditoria por usuário (`services/auth.py`); backup consistente em `services/backup.py`. **Limitações:** sem 2FA, sem criptografia em repouso do arquivo SQLite nem trilha assinada. Não houve auditoria de conformidade com a LGPD.
 
 ## Caminho de evolução
 

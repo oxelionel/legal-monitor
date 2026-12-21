@@ -13,7 +13,8 @@ from services.audit import ACTIONS
 from services.deadline_service import list_deadlines, urgency
 
 ACTION_DOT = {"CRIAÇÃO": "green", "ALTERAÇÃO": "blue", "EXCLUSÃO": "red", "TRIAGEM": "blue",
-              "CORRESPONDÊNCIA": "orange", "STATUS": "blue", "PRAZO": "orange", "SISTEMA": "gray"}
+              "CORRESPONDÊNCIA": "orange", "STATUS": "blue", "PRAZO": "orange", "SISTEMA": "gray",
+              "LOGIN": "green", "LOGOUT": "gray", "SEGURANÇA": "red"}
 
 
 def render() -> None:
@@ -74,7 +75,7 @@ def render() -> None:
 
     c3, c4 = st.columns([1, 1.35])
     with c3:
-        areas = analytics.distribution(pubs_df, "legal_area").sort_values("total") if not pubs_df.empty else pubs_df
+        areas = analytics.distribution(pubs_df, "legal_area").sort_values("total")
         fig = px.bar(areas, x="total", y="legal_area", orientation="h", labels={"total": "Publicações", "legal_area": ""})
         fig.update_traces(marker_color=ui.PALETTE["blue"], hovertemplate="%{y}: %{x}<extra></extra>")
         st.plotly_chart(ui.style_fig(fig, title="Distribuição por área jurídica", legend=False), width="stretch",

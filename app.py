@@ -14,6 +14,7 @@ from modules import (
     dashboard,
     deadlines,
     history,
+    login,
     monitoring,
     publications,
     reports,
@@ -32,8 +33,21 @@ st.set_page_config(
 
 @st.cache_resource(show_spinner=False)
 def _bootstrap() -> bool:
-    """Inicializa o banco uma única vez por processo e carrega a demonstração se estiver vazio."""
+    """Inicializa o banco uma única vez por processo.
+
+    - Primeiro administrador: criado das variáveis de ambiente, se definidas
+      e ainda não houver nenhum usuário (senão, a tela inicial pergunta).
+    - Modo demonstração (explícito): conta demo + dados fictícios em banco vazio.
+    """
     db.init_db()
+    from services import auth
+
+    with db.session_scope() as s:
+        if config.ADMIN_USERNAME and config.ADMIN_PASSWORD:
+            auth.ensure_first_admin(s, config.ADMIN_USERNAME, config.ADMIN_PASSWORD,
+                                    config.ADMIN_DISPLAY_NAME)
+        if config.DEMO_MODE:
+            auth.ensure_demo_user(s)
     if config.AUTO_SEED_DEMO:
         from sqlalchemy import func, select
 
@@ -61,13 +75,20 @@ def _refresh_deadlines() -> None:
 def main() -> None:
     try:
         _bootstrap()
-        _refresh_deadlines()
     except Exception as exc:  # pragma: no cover - falha de infraestrutura
         st.error(f"Não foi possível inicializar o banco de dados: {exc}")
         st.stop()
 
     ui.inject_css()
     ui.sidebar_brand()
+
+    # Portão de entrada: sem login válido, nenhuma página é montada.
+    user = login.require_login()
+    login.sidebar_user_box(user)
+    if config.DEMO_MODE:
+        st.warning("**Modo demonstração** — você está vendo dados fictícios. "
+                   "Não cadastre dados reais neste ambiente.", icon="⚠️")
+    _refresh_deadlines()
 
     pages = {
         "Visão geral": [
