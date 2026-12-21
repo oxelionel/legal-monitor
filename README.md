@@ -18,6 +18,15 @@ Plataforma de monitoramento jurídico que identifica, classifica e acompanha pub
 
 </div>
 
+## Para quem está avaliando este projeto
+
+- **O que é:** uma plataforma demonstrativa que cruza publicações oficiais (diários oficiais) com os clientes de um escritório ou departamento jurídico e aponta, com pontuação explicável, quais publicações merecem atenção.
+- **Problema que resolve:** diários oficiais publicam milhares de atos por dia; ler tudo na mão faz perder prazo. Aqui, cada alerta mostra *por que* foi gerado, e a decisão final continua sendo do profissional.
+- **Como testar em 1 minuto:** abra a demonstração (já vem com dados fictícios), veja o painel inicial, entre em *Triagem* e confirme ou descarte um alerta; depois confira os possíveis prazos e gere um relatório.
+- **Demonstração no ar:** [COLAR LINK AQUI]
+- **Vídeo de apresentação:** [COLAR LINK AQUI]
+- **Transparência:** os dados são fictícios, a classificação usa regras transparentes (sem IA externa) e a captura automática do Diário Oficial (INLABS) e do DataJud é roadmap, ainda não implementada. O que este projeto prova é a construção do produto completo: banco de dados, regras de negócio, triagem com auditoria e 65 testes automatizados.
+
 ---
 
 ## Sumário
